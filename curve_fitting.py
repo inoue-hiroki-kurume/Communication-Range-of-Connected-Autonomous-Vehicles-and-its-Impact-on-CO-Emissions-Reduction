@@ -13,103 +13,112 @@ def logistic_growth(x, beta, x0):
 def calculate_bic(n, rss, k):
     return n * np.log(rss / n) + k * np.log(n)
 
-print("Please enter the communication range you want to analyze.")
-communication_range = int(input("communication_range:"))
-
+# ======================================
 # Load the Excel file
+# ======================================
 df = pd.read_excel("avg.xlsx")
 
-# Extract rows where Communication range is 0 or the selected communication_range
-df_sub = df[df["Communication range"].isin([0, communication_range])]
+# Automatically get min/max from the entire dataset
+y_min = df["Total CO2 Emissions"].min()
+y_max = df["Total CO2 Emissions"].max()
 
-# Separate the data for each range
-df_range_0 = df_sub[df_sub["Communication range"] == 0]
-df_range_c = df_sub[df_sub["Communication range"] == communication_range]
+print("y_min =", y_min)
+print("y_max =", y_max)
 
-# Safety check (in case there is no data for the selected range)
-if df_range_c.empty:
-    raise ValueError(f"No data found for Communication range = {communication_range}")
-
-# Convert columns to lists
-x_data_0 = df_range_0["Penetration Rate of Connected Autonomous Vehicles (CAVs)"].tolist()
-y_data_0 = df_range_0["Total CO2 Emissions"].tolist()
-
-x_data_c = df_range_c["Penetration Rate of Connected Autonomous Vehicles (CAVs)"].tolist()
-y_data_c = df_range_c["Total CO2 Emissions"].tolist()
+results = []
 
 # ======================================
-# Combine x_data_0 with x_data_c
-# Combine y_data_0 with y_data_c
+# Get unique communication ranges automatically
+# (Remove 0, keep only >0)
 # ======================================
-x_data = x_data_0 + x_data_c
-y_data = y_data_0 + y_data_c
+communication_ranges = sorted(
+    df["Communication range"].unique()
+)
 
-print("Combined x_data:", x_data)
-print("Combined y_data:", y_data)
+communication_ranges = [r for r in communication_ranges if r != 0]
 
-# Convert to NumPy arrays for numerical operations
-x_data = np.array(x_data, dtype=float)
-y_data = np.array(y_data, dtype=float)
+print("Automatically detected ranges:", communication_ranges)
 
-n = len(y_data)  # Number of data points
+# ===========================================
+# Loop over automatically extracted ranges
+# ===========================================
+for communication_range in communication_ranges:
 
-# Normalize y
-y_min=134875.6094
-y_max=175556.3906
+    print(f"\n===== Processing Range = {communication_range} =====")
 
-y_scaled = (y_data - y_min) / (y_max - y_min)
+    # Extract rows where Communication range is 0 or selected range
+    df_sub = df[df["Communication range"].isin([0, communication_range])]
 
-# Display scaled data
-df_scaled = pd.DataFrame({
-    'y_data': y_data,
-    'y_scaled': y_scaled
-})
+    df_range_0 = df_sub[df_sub["Communication range"] == 0]
+    df_range_c = df_sub[df_sub["Communication range"] == communication_range]
 
-print(df_scaled)
+    # Skip when no data
+    if df_range_c.empty:
+        print(f"No data for range {communication_range}. Skipping.")
+        continue
 
-# Curve fitting
-# Logistic growth model
-initial_guess_logistic = [np.median(x_data), 1]
-params_logistic, _ = curve_fit(logistic_growth, x_data, y_scaled, p0=initial_guess_logistic, maxfev=1000000)
-y_fit_logistic = logistic_growth(x_data, *params_logistic)
-beta_logistic, x0_logistic = params_logistic  # Parameters of the logistic model
-residuals_logistic = y_scaled - y_fit_logistic
-rss_logistic = np.sum(residuals_logistic ** 2)
-k_logistic = 2  # Number of parameters
-bic_logistic = calculate_bic(n, rss_logistic, k_logistic)
+    # Lists
+    x_data = df_range_0["Penetration Rate of Connected Autonomous Vehicles (CAVs)"].tolist() \
+             + df_range_c["Penetration Rate of Connected Autonomous Vehicles (CAVs)"].tolist()
+    y_data = df_range_0["Total CO2 Emissions"].tolist() \
+             + df_range_c["Total CO2 Emissions"].tolist()
 
-# Compute R2 score
-r2_logistic = r2_score(y_scaled, y_fit_logistic)
+    # Convert to NumPy array
+    x_data = np.array(x_data, dtype=float)
+    y_data = np.array(y_data, dtype=float)
 
-# Display R2 score
-print(f"Results for {communication_range}:")
-print(f"  Logistic Growth R2: {r2_logistic}")
+    n = len(y_data)  # Number of data points
 
-# Display BIC result
-print(f"BIC for Logistic Growth Model: {bic_logistic}")
-  
+    # Normalize y
+    y_scaled = (y_data - y_min) / (y_max - y_min)
 
-# Store parameters, R2, and BIC in a DataFrame
-r2_results = pd.DataFrame({
-    'Range':[communication_range],
-    'Model': ['Logistic Growth'],
-    'beta': [beta_logistic],
-    'x0': [x0_logistic],
-    'R2': [r2_logistic],
-    'BIC': [bic_logistic]
-})
-print(r2_results)
-    
-# Output R2 results to CSV
-r2_results.to_csv(f'R2_{communication_range}.csv', index=False)
+    # Curve fitting
+    initial_guess_logistic = [np.median(x_data), 1]
+    params_logistic, _ = curve_fit(logistic_growth, x_data, y_scaled, p0=initial_guess_logistic, maxfev=1000000)
+    y_fit_logistic = logistic_growth(x_data, *params_logistic)
+    beta_logistic, x0_logistic = params_logistic  # Parameters of the logistic model
+    residuals_logistic = y_scaled - y_fit_logistic
+    rss_logistic = np.sum(residuals_logistic ** 2)
+    k_logistic = 2  # Number of parameters
+    bic_logistic = calculate_bic(n, rss_logistic, k_logistic)
 
-# Plot fitting results of the logistic growth model
-plt.figure(figsize=(10, 6))
-plt.scatter(x_data, y_scaled, label='Observed Data', color='black')
-plt.plot(x_data, y_fit_logistic, label=f'Logistic Growth (R$^{2}$={r2_logistic:.3f}, BIC={bic_logistic:.3f})', color='purple', linestyle='--')
-plt.xlabel('Penetration Rate')
-plt.ylabel('CO$_{2}$ Emissions')
-plt.title(f'Logistic Growth Curve Fitting')
-plt.legend()
-plt.savefig(f'logistic_fit_{communication_range}.png')
+    # R2 / BIC
+    residuals = y_scaled - y_fit_logistic
+    rss = np.sum(residuals ** 2)
+    k = 2
+
+    r2 = r2_score(y_scaled, y_fit_logistic)
+    bic = calculate_bic(n, rss, k)
+
+    # Append result
+    results.append([communication_range, beta_logistic, x0_logistic, r2, bic])
+
+    # Plot
+    sort_idx = np.argsort(x_data)
+    plt.figure(figsize=(10, 6))
+    plt.scatter(x_data[sort_idx], y_scaled[sort_idx], label='Observed (scaled)')
+    plt.plot(x_data[sort_idx], y_fit_logistic[sort_idx],
+             label=f'Logistic Fit (R2={r2:.3f}, BIC={bic:.3f})',
+             linestyle='--')
+    plt.xlabel('Penetration Rate')
+    plt.ylabel('Scaled CO2 Emissions')
+    plt.title(f'Logistic Fit for Communication Range = {communication_range}')
+    plt.legend()
+    plt.tight_layout()
+    plt.savefig(f"logistic_fit_{communication_range}.png")
+    plt.close()
+
+# ======================================
+# Save all results to CSV
+# ======================================
+df_results = pd.DataFrame(
+    results,
+    columns=['Range', 'beta', 'x0', 'R2', 'BIC']
+)
+
+df_results.to_csv("curve_fitting.csv", index=False)
+
+print("\n==== All ranges processed! ====")
+print(df_results)
+
 plt.close()
