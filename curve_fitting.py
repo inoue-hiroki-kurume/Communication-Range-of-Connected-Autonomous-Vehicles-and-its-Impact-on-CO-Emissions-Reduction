@@ -78,10 +78,10 @@ rss_logistic = np.sum(residuals_logistic ** 2)
 k_logistic = 2  # Number of parameters
 bic_logistic = calculate_bic(n, rss_logistic, k_logistic)
 
-# Compute R² score
+# Compute R2 score
 r2_logistic = r2_score(y_scaled, y_fit_logistic)
 
-# Display R² score
+# Display R2 score
 print(f"Results for {communication_range}:")
 print(f"  Logistic Growth R2: {r2_logistic}")
 
