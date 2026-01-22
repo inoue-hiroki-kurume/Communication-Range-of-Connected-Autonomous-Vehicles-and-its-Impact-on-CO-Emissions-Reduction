@@ -170,11 +170,11 @@ UNIVERSE {
 //-------------------------------------------------------
 Initial_Value {
     UNIVERSE.FILE_NAME = 1("result");
-    UNIVERSE.CONNECTED_CAR_RATIO = 1(0.2);
-    UNIVERSE.CONNECTED_CAR_RANGE = 1(50.0);
-    UNIVERSE.TRAFFIC_COUNTER_RANGE = 1(2.0);
+    UNIVERSE.CONNECTED_CAR_RATIO = 1(0.07500000000000001);
+    UNIVERSE.CONNECTED_CAR_RANGE = 1(10.0);
+    UNIVERSE.TRAFFIC_COUNTER_RANGE = 1(1.0);
     UNIVERSE.PERSON_FREQ = 1(0.25);
-    UNIVERSE.END_CONDITION = 1(1000);
+    UNIVERSE.END_CONDITION = 1(3000);
     UNIVERSE.COUNT_START = 1(250);
     UNIVERSE.CELL_SIZE = 1(50.0);
     UNIVERSE.MAP.POP = 1(9*29.58339751, 9*38.53467142, 9*27.79591913, 10*10.1945942, 9*8.573729279, 9*8.676035032, 9*22.12637502, 10*18.15596166, 9*8.346651238, 9*42.19308248
@@ -32982,7 +32982,7 @@ Single_Simulation {
 // Simulation Loop Definition Division
 //-------------------------------------------------------
 Repeat_Simulation {
-    Value_Change = Linear;
+    Value_Change = None;
     Initial_Value_Change_None {
         Repeat_Max = 1;
     }
@@ -33005,8 +33005,8 @@ Map_Output {
     Title = "Map";
     Disable = No;
     Background_Color = 255, 255, 255;
-    Position_x = 698;
-    Position_y = 8;
+    Position_x = 848;
+    Position_y = 274;
     Size_x = 1105;
     Size_y = 886;
     Map_Cell_Size = 2;
@@ -33034,7 +33034,7 @@ Map_Output {
     BG_Pict = Yes;
     BG_Type = 0;
     BG_Var_Name = "";
-    BG_File_Name = "map.png";
+    BG_File_Name = "map.jpg";
     Origin_Position = 2;
     Output_Group_Name = "";
     Output {
@@ -33391,7 +33391,7 @@ Time_Graph {
 // Control Panel Definition Division
 //-------------------------------------------------------
 Control_Panel {
-    Display_Area = 487, 106, 1474, 242;
+    Display_Area = 0, 285, 1941, 130;
     Display_Type = 0;
     Panel_Item {
         Item_Type = Slider;
@@ -33407,7 +33407,7 @@ Control_Panel {
         Slider_Range_Max = 40;
         Slider_Value_Min = 0.0;
         Slider_Value_Step = 0.025;
-        Slider_Value = "8";
+        Slider_Value = "3";
     }
     Panel_Item {
         Item_Type = Slider;
@@ -33423,7 +33423,7 @@ Control_Panel {
         Slider_Range_Max = 200;
         Slider_Value_Min = 0.0;
         Slider_Value_Step = 0.5;
-        Slider_Value = "100";
+        Slider_Value = "20";
     }
     Panel_Item {
         Item_Type = Slider;
@@ -33439,7 +33439,7 @@ Control_Panel {
         Slider_Range_Max = 100;
         Slider_Value_Min = 0.0;
         Slider_Value_Step = 0.05;
-        Slider_Value = "40";
+        Slider_Value = "20";
     }
     Panel_Item {
         Item_Type = Slider;
@@ -33471,7 +33471,7 @@ Control_Panel {
         Slider_Range_Max = 499;
         Slider_Value_Min = 10.0;
         Slider_Value_Step = 10.0;
-        Slider_Value = "99";
+        Slider_Value = "299";
     }
     Panel_Item {
         Item_Type = Slider;
